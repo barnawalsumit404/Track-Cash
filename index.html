@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Track Cash</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-wallet"></i>
+                <span>TrackCash</span>
+            </div>
+            <div class="header-actions">
+                <button class="theme-btn" id="theme-toggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Dashboard View -->
+        <div id="dashboard-view" class="view active">
+            <div class="stats">
+
+                <div class="stat-card">
+                    <i class="fas fa-wallet"></i>
+                    <div class="stat-value" id="current-balance">$0.00</div>
+                    <div class="stat-label">Current Balance</div>
+                </div>
+
+                <div class="stat-card expenses">
+                    <i class="fas fa-shield-alt"></i>
+                    <div class="stat-value" id="total-expenses">$0.00</div>
+                    <div class="stat-label">Total Expenses</div>
+                </div>
+
+                <div class="stat-card income">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <div class="stat-value" id="total-income">$0.00</div>
+                    <div class="stat-label">Total Income</div>
+                </div>
+
+
+                <div class="stat-card">
+                    <i class="fas fa-chart-line"></i>
+                    <div class="stat-value" id="largest-expense">$0.00</div>
+                    <div class="stat-label">Largest Expense</div>
+
+                </div>
+
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Recent Transactions</h3>
+                </div>
+                <div id="recent-transactions">
+                    <div class="empty-state">
+                        <i class="fas fa-receipt"></i>
+                        <p>No transactions yet. Add your first transaction!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Transactions View -->
+        <div id="transactions-view" class="view">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Add New Transaction</h3>
+                </div>
+                <form id="transaction-form">
+                    <!-- Transaction Type Toggle -->
+                    <div class="form-group">
+                        <label>Transaction Type</label>
+                        <div class="type-toggle">
+                            <button type="button" class="toggle-btn active" data-type="income" id="income-toggle">
+                                <i class="fas fa-arrow-down"></i> Income
+                            </button>
+                            <button type="button" class="toggle-btn" data-type="expense" id="expense-toggle">
+                                <i class="fas fa-arrow-up"></i> Expense
+                            </button>
+                        </div>
+                        <input type="hidden" id="type" value="income" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <input type="text" class="form-control" id="description" placeholder="Enter description"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label for="amount">Amount</label>
+                        <input type="number" class="form-control" id="amount" placeholder="Enter amount" step="0.01"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label for="date">Date</label>
+                        <input type="date" class="form-control" id="date" required>
+                    </div>
+                    <input type="hidden" id="category" value="other" required>
+                    <button type="submit" class="btn btn-primary btn-block">Add Transaction</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">All Transactions</h3>
+                    <div class="filter-options">
+                        <button class="filter-btn active" data-filter="all">All</button>
+                        <button class="filter-btn" data-filter="income">Income</button>
+                        <button class="filter-btn" data-filter="expense">Expense</button>
+                    </div>
+                </div>
+                <div class="search-bar">
+                    <input type="text" class="form-control" id="search-input" placeholder="Search transactions...">
+                    <button class="btn btn-primary" id="search-btn">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+                <div id="transactions-list">
+                    <div class="empty-state">
+                        <i class="fas fa-receipt"></i>
+                        <p>No transactions yet. Add your first transaction!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics View -->
+        <div id="analytics-view" class="view">
+            <div class="analytics-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Expense Distribution</h3>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Monthly Summary</h3>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="monthlyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Spending Trends</h3>
+                </div>
+                <div class="chart-container">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings View -->
+        <div id="settings-view" class="view">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">App Settings</h3>
+                </div>
+                <div class="settings-option">
+                    <h4>Theme</h4>
+                    <label class="switch">
+                        <input type="checkbox" id="theme-switch">
+                        <span class="slider"></span>
+                    </label>
+                    <div class="currency-info">Toggle between light and dark mode</div>
+                </div>
+                <div class="settings-option">
+                    <h4>Currency</h4>
+                    <select class="form-control" id="currency-selector">
+                        <option value="USD">USD ($)</option>
+                        <option value="INR">INR (₹)</option>
+                        <option value="NPR">NPR (रू)</option>
+                        <option value="EUR">EUR (€)</option>
+                        <option value="GBP">GBP (£)</option>
+                        <option value="JPY">JPY (¥)</option>
+                    </select>
+                    <div class="currency-info" id="exchange-rate-info">Exchange rate: ₹1 = रू1.60</div>
+                </div>
+                <div class="settings-option">
+                    <h4>Export Data</h4>
+                    <button class="btn btn-primary" id="export-btn">
+                        <i class="fas fa-download"></i> Export as PDF
+                    </button>
+                </div>
+                <div class="settings-option">
+                    <h4>Clear Data</h4>
+                    <button class="btn btn-primary" id="clear-btn" style="background: var(--danger);">
+                        <i class="fas fa-trash"></i> Clear All Data
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">About</h3>
+                </div>
+                <p style="margin-bottom: 15px;">TrackCash helps you manage your finances with ease. Track income
+                    and expenses, visualize spending patterns, and take control of your financial life.</p>
+                <p>By Mr. Sumit Barnawal</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Footer -->
+    <div class="nav-footer">
+        <div class="nav-tabs">
+            <button class="nav-tab active" data-view="dashboard-view">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+            </button>
+            <button class="nav-tab" data-view="transactions-view">
+                <i class="fas fa-exchange-alt"></i>
+                <span>Transactions</span>
+            </button>
+            <button class="nav-tab" data-view="analytics-view">
+                <i class="fas fa-chart-pie"></i>
+                <span>Analytics</span>
+            </button>
+            <button class="nav-tab" data-view="settings-view">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </button>
+        </div>
+    </div>
+
+    <script src="toggle-handler.js"></script>
+    <script src="pdf-export.js"></script>
+    <script src="main.js"></script>
+</body>
+
+</html>
